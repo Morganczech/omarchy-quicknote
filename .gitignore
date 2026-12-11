@@ -1,0 +1,4 @@
+*.qmlc
+.qmlls.ini
+*.user
+.DS_Store

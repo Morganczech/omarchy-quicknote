@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "gruut.quicknote",
+  "name": "Quick Note",
+  "version": "0.1.0",
+  "author": "gruut",
+  "license": "MIT",
+  "description": "Quick notes and tagged tasks in a keyboard-driven popup.",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Notes & Tasks",
+    "description": "Quick notes and tagged tasks in a popup",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "compactBar": false
+    },
+    "schema": [
+      {
+        "key": "compactBar",
+        "type": "boolean",
+        "label": "Show only the icon and the active task count in the bar",
+        "defaultValue": false
+      }
+    ]
+  }
+}
