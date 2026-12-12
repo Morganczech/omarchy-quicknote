@@ -1,6 +1,6 @@
 # Quick Note
 
-Notes and tagged tasks in a keyboard-driven popup on the Omarchy bar. The widget shows how many tasks are still open. Everything stays on this machine: the plugin makes no network requests, starts no services, and needs no extra packages.
+Notes and tagged tasks in a keyboard-driven popup on the Omarchy bar. The bar shows a pencil icon. Everything stays on this machine: the plugin makes no network requests, starts no services, and needs no extra packages.
 
 The interface follows the language chosen in Omarchy. English and Czech ship with the plugin; any other language falls back to English.
 
@@ -89,14 +89,7 @@ Move the widget:
 omarchy bar move gruut.quicknote --section right
 ```
 
-Sections are `left`, `centerBegin`, `center`, `centerEnd`, `tray`, and `right`.
-
-By default the bar shows an icon, the label, and the number of open tasks. On a vertical bar it already shows only the icon and the count. The same compact label can be turned on for a horizontal bar. The value has to be JSON, because a plain `true` would be stored as text and ignored:
-
-```sh
-omarchy bar set gruut.quicknote compactBar true --json
-omarchy bar set gruut.quicknote compactBar false --json
-```
+Sections are `left`, `centerBegin`, `center`, `centerEnd`, `tray`, and `right`. The bar button is only the pencil icon.
 
 ### Optional Super+N binding
 

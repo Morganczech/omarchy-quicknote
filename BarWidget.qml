@@ -3,8 +3,8 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// Bar entry point: icon, label and the active task count. The popup itself is
-// loaded on first use so an untouched bar widget costs one label binding.
+// Bar entry point: a pencil icon. The popup itself is loaded on first use so
+// an untouched bar widget costs one label binding.
 BarWidget {
   id: root
   moduleName: "gruut.quicknote"
@@ -13,13 +13,9 @@ BarWidget {
   // it and open as soon as the item exists.
   property bool pendingOpen: false
 
-  readonly property bool compactBar: setting("compactBar", false) === true
-  readonly property bool vertical: bar ? bar.vertical === true : false
   readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
-  readonly property int taskCount: Store.activeCount
-  readonly property string label: root.vertical || root.compactBar
-    ? "☷ " + Commons.I18n.formatNumber(root.taskCount)
-    : "☷ " + strings.t("bar.label") + " " + Commons.I18n.formatNumber(root.taskCount)
+  // md-pencil
+  readonly property string label: "󰏫"
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 

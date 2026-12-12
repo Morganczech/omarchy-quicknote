@@ -15,17 +15,6 @@
     "description": "Quick notes and tagged tasks in a popup",
     "category": "Tools",
     "allowMultiple": false,
-    "defaultSection": "right",
-    "defaults": {
-      "compactBar": false
-    },
-    "schema": [
-      {
-        "key": "compactBar",
-        "type": "boolean",
-        "label": "Show only the icon and the active task count in the bar",
-        "defaultValue": false
-      }
-    ]
+    "defaultSection": "right"
   }
 }
