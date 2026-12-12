@@ -1,57 +1,166 @@
-# Poznámky a úkoly
+# Quick Note
 
-Plugin do panelu Omarchy pro úkoly se štítky a místní poznámky. Běží uvnitř Quickshellu, nepotřebuje síť a drží data jen na disku.
+Notes and tagged tasks in a keyboard-driven popup on the Omarchy bar. The widget shows how many tasks are still open. Everything stays on this machine: the plugin makes no network requests, starts no services, and needs no extra packages.
 
-## Instalace
+The interface follows the language chosen in Omarchy. English and Czech ship with the plugin; any other language falls back to English.
 
-Složka pluginu musí být `~/.config/omarchy/plugins/gruut.quicknote`. Z adresáře projektu:
+## Install
 
 ```sh
-plugin_dir="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/gruut.quicknote"
-mkdir -p "$plugin_dir"
-cp -a manifest.json qmldir LICENSE README.md BarWidget.qml Panel.qml Store.qml Model.js i18n views tests "$plugin_dir/"
-# validate odmítá složku, která je jen symlink; kontroluje se skutečný adresář
-omarchy plugin validate "$(realpath "$plugin_dir")"
-omarchy-shell shell rescanPlugins
+omarchy plugin add https://github.com/Morganczech/omarchy-quicknote.git --enable
+```
+
+That clones the plugin to `~/.config/omarchy/plugins/gruut.quicknote`, checks the manifest, and places the widget on the bar. On an interactive install, Omarchy asks which section to use. The default is the right side.
+
+Installing does not change Hyprland keybindings. Omarchy will warn that a plugin runs as unsandboxed code inside the shell; read the repository before you enable it.
+
+To put it on the bar later:
+
+```sh
 omarchy plugin enable gruut.quicknote --section right
 ```
 
-`enable` zapíše widget do `~/.config/omarchy/shell.json`. Bez toho se plugin načte, ale na panelu není.
+## Usage
 
-## Zkratka Super+N
+Left-click the bar button to open or close the popup. Right-click opens it on the Tasks tab. Escape, a click outside the popup, or the close button dismisses it. The same toggle works from a terminal:
 
-V hlavičce okna je nápis Super+N. Globálně zkratka zaregistrovaná není. Ve výchozích bindách Omarchy volná je (`Super+Shift+N` je editor, `Super+Ctrl+N` je síť). Megamenu ji ale používá, dokud má jeho okno fokus, na novou poznámku. Globální bind by mu ji vzal.
-
-Když ti to nevadí, do `~/.config/hypr/bindings.lua`:
-
-```lua
-o.bind("SUPER + N", "Poznámky a úkoly", "omarchy-shell shell toggle gruut.quicknote")
+```sh
+omarchy-shell shell toggle gruut.quicknote
 ```
 
-Stejný příkaz okno otevře a zavře i z terminálu.
+The header shows **Super+N** and, beside it, the plugin version from `manifest.json`. The plugin does not register that key. Bind it yourself if you want it; see [Configure](#configure).
 
-## Ovládání
+### Tasks
 
-- Klik na tlačítko v panelu okno otevře nebo zavře. Pravý klik otevře úkoly.
-- Escape a klik mimo okno ho zavře.
-- Enter v poli úkolu úkol přidá. `#štítek` v textu štítek přiřadí, nebo založí, a z názvu zmizí.
-- Šipky, Enter a mezerník v seznamu přepínají dokončení. Delete se ptá na smazání.
-- V poznámce Ctrl+B, Ctrl+I a Ctrl+U vloží značky tučného textu, kurzívy a podtržení.
+Type a task and press Enter, or use Add. A `#tag` in the text assigns that tag, creating it when it does not exist yet, and the tag token is removed from the title. The tag menu beside the field assigns the selected tag as well. Trailing punctuation after a tag name stays out of the tag.
 
-Formátování zůstává v prostém textu (`**tučně**`, `*kurzíva*`, `++podtržení++`, seznamy, `` `kód` ``). Editor značky nevykresluje. Text poznámky se nesmí dostat do rich textu, protože by se z něj dal načíst vzdálený obsah.
+The sidebar filters by all tasks, tasks with no tag, or one tag. Manage tags adds, renames, and deletes tags. Deleting a tag leaves its tasks in place and only removes that tag from them. The search field matches task titles and tag names, and ignores accents.
+
+Up and Down move through the open tasks. Enter and Space mark the selected task done or open again. Delete asks before removing it. Each row can also be completed, renamed, retagged, or deleted with the pointer. Completed tasks stay hidden until you show them.
+
+### Notes
+
+The Notes tab lists notes with the most recently edited one first. A note has a title and a body, and it saves shortly after you stop typing. Closing the popup saves immediately. The status line reports saving, saved, or a failed save.
+
+The formatting buttons insert plain-text markers. The editor shows those markers as typed; it does not render them.
+
+| Marker | Meaning |
+| --- | --- |
+| `**text**` | Bold |
+| `*text*` | Italic |
+| `++text++` | Underline |
+| `- item` | Bullet list |
+| `1. item` | Numbered list |
+| `` `code` `` | Inline code |
+| A fenced block | Code block |
+
+Expanding the editor hides the sidebar. Deleting a note asks for confirmation first.
+
+## Shortcuts
+
+Super+N works after the binding in [Configure](#configure). The other keys work inside the open popup.
+
+| Key | Where | Action |
+| --- | --- | --- |
+| Super+N | Anywhere | Open or close the popup, once bound |
+| Left click | Bar button | Open or close the popup |
+| Right click | Bar button | Open the Tasks tab |
+| Escape | Popup | Close it |
+| Escape | Search field or task field | Clear that field |
+| Escape | Note title | Move into the note body |
+| Enter | Task field | Add the task |
+| Up / Down | Task list | Move the selection |
+| Enter, Space | Task list | Toggle completion |
+| Delete | Task list | Ask to delete the task |
+| Enter | Note title | Move into the note body |
+| Ctrl+B | Note body | Bold |
+| Ctrl+I | Note body | Italic |
+| Ctrl+U | Note body | Underline |
+
+### Limits
+
+A task title can be 500 characters and a tag name 60. One task holds up to 20 tags. The store keeps up to 2,000 tasks, 200 tags, and 500 notes. A note title can be 200 characters and a note body 256 KB.
+
+## Configure
+
+Move the widget:
+
+```sh
+omarchy bar move gruut.quicknote --section right
+```
+
+Sections are `left`, `centerBegin`, `center`, `centerEnd`, `tray`, and `right`.
+
+By default the bar shows an icon, the label, and the number of open tasks. On a vertical bar it already shows only the icon and the count. The same compact label can be turned on for a horizontal bar. The value has to be JSON, because a plain `true` would be stored as text and ignored:
+
+```sh
+omarchy bar set gruut.quicknote compactBar true --json
+omarchy bar set gruut.quicknote compactBar false --json
+```
+
+### Optional Super+N binding
+
+Super+N is free in the default Omarchy bindings. Super+Shift+N opens the editor, and Super+Ctrl+N opens the network panel. To open this popup with Super+N, add this to `~/.config/hypr/bindings.lua`:
+
+```lua
+o.bind("SUPER + N", "Notes and tasks", { panel = "gruut.quicknote" })
+```
+
+Hyprland reloads the file on save. Remove the shortcut by deleting that line.
 
 ## Data
 
-`~/.local/share/gruut.quicknote/store.json` jsou úkoly, štítky a poznámky. `state.json` je poslední záložka, filtr, poznámka, viditelnost dokončených a rozšířený editor. Obojí se zapisuje atomicky a při aktualizaci pluginu se nemaže. Poškozený `store.json` se odloží vedle jako `store.json.corrupt-…` a plugin začne prázdný.
+Notes, tasks, and tags are stored under `$XDG_DATA_HOME/gruut.quicknote`, which is `~/.local/share/gruut.quicknote` when `XDG_DATA_HOME` is unset.
 
-Jazyk rozhraní sleduje jazyk Omarchy. Překlady jsou `i18n/en.json` a `i18n/cs.json`.
+| File | Contents |
+| --- | --- |
+| `store.json` | Tasks, tags, and notes |
+| `state.json` | Last tab, tag filter, open note, whether completed tasks are visible, and whether the editor is expanded |
 
-## Testy
+Both files are written atomically. Updating or removing the plugin leaves them in place.
+
+If `store.json` cannot be parsed, the plugin copies it aside as `store.json.corrupt-…` and starts empty. If the file was written by a newer version of the plugin, the popup opens read-only and says so. A file that cannot be read because of permissions stays unread, and the popup reports that too.
+
+## Remove
+
+Take the widget off the bar and keep the checkout:
+
+```sh
+omarchy plugin disable gruut.quicknote
+```
+
+Remove the plugin:
+
+```sh
+omarchy plugin remove gruut.quicknote
+```
+
+That disables the widget and deletes `~/.config/omarchy/plugins/gruut.quicknote`. It does not delete your notes. To delete those as well:
+
+```sh
+rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/gruut.quicknote"
+```
+
+If you added the Super+N binding, delete that line from `~/.config/hypr/bindings.lua` too.
+
+Bring a later revision in with:
+
+```sh
+omarchy plugin update gruut.quicknote
+```
+
+Omarchy shows the diff and keeps the previous checkout if the new one fails validation. Your notes stay in the data directory.
+
+## Dependencies
+
+None at runtime. The plugin does not install packages, run an installer, call sudo, talk to the network, or start a background service.
+
+Node.js is only for the model tests:
 
 ```sh
 node tests/model.test.js
 ```
 
-## Licence
+## License
 
-MIT. Viz [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

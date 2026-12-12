@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -32,6 +33,24 @@ Panel {
   readonly property bool hasBanner: Store.loadError !== "" && !bannerDismissed
 
   property bool bannerDismissed: false
+  property string pluginVersion: ""
+
+  readonly property string manifestPath: {
+    var url = Qt.resolvedUrl("manifest.json").toString()
+    return url.indexOf("file://") === 0 ? decodeURIComponent(url.slice(7)) : ""
+  }
+
+  function readManifestVersion(text) {
+    var version = ""
+    try {
+      var data = JSON.parse(text)
+      if (data && typeof data.version === "string")
+        version = data.version.trim()
+    } catch (error) {
+      version = ""
+    }
+    pluginVersion = version.length > 0 && version.length <= 64 ? version : ""
+  }
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
   readonly property var tr: strings
@@ -62,6 +81,14 @@ Panel {
   Connections {
     target: Store
     function onLoadErrorChanged() { root.bannerDismissed = false }
+  }
+
+  FileView {
+    id: manifestFile
+    path: root.manifestPath
+    watchChanges: false
+    printErrors: false
+    onLoaded: root.readManifestVersion(manifestFile.text)
   }
 
   KeyboardPanel {
@@ -195,6 +222,16 @@ Panel {
             }
 
             Item { Layout.fillWidth: true }
+
+            Text {
+              Layout.alignment: Qt.AlignVCenter
+              visible: root.pluginVersion !== ""
+              text: root.pluginVersion
+              textFormat: Text.PlainText
+              color: root.dimColor
+              font.family: Style.font.family
+              font.pixelSize: Style.font.caption
+            }
 
             Rectangle {
               Layout.preferredWidth: shortcut.implicitWidth + Style.space(14)
