@@ -322,7 +322,7 @@ Item {
     }
   }
 
-  ConfirmDialog {
+  ChoiceDialog {
     id: deleteConfirm
     anchors.fill: parent
     z: 20

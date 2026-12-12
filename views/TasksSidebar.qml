@@ -293,7 +293,7 @@ Item {
     if (code !== "") root.reportError(code)
   }
 
-  ConfirmDialog {
+  ChoiceDialog {
     id: deleteConfirm
     anchors.fill: parent
     z: 20

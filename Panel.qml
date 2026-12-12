@@ -88,7 +88,7 @@ Panel {
     path: root.manifestPath
     watchChanges: false
     printErrors: false
-    onLoaded: root.readManifestVersion(manifestFile.text)
+    onLoaded: root.readManifestVersion(manifestFile.text())
   }
 
   KeyboardPanel {

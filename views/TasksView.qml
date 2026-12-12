@@ -246,6 +246,8 @@ Item {
 
       Dropdown {
         Layout.preferredWidth: Style.space(150)
+        Layout.preferredHeight: taskInput.implicitHeight
+        rowHeight: taskInput.implicitHeight
         showLabel: false
         value: root.chosenTagId
         options: root.pickerOptions
@@ -580,7 +582,7 @@ Item {
     }
   }
 
-  ConfirmDialog {
+  ChoiceDialog {
     id: deleteConfirm
     anchors.fill: parent
     z: 20
