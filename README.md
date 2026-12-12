@@ -32,6 +32,8 @@ The header shows **Super+N** and, beside it, the plugin version from `manifest.j
 
 ### Tasks
 
+![Tasks tab, with tags and completed items](screenshots/tasks.png)
+
 Type a task and press Enter, or use Add. A `#tag` in the text assigns that tag, creating it when it does not exist yet, and the tag token is removed from the title. The tag menu beside the field assigns the selected tag as well. Trailing punctuation after a tag name stays out of the tag.
 
 The sidebar filters by all tasks, tasks with no tag, or one tag. Manage tags adds, renames, and deletes tags. Deleting a tag leaves its tasks in place and only removes that tag from them. The search field matches task titles and tag names, and ignores accents.
@@ -39,6 +41,8 @@ The sidebar filters by all tasks, tasks with no tag, or one tag. Manage tags add
 Up and Down move through the open tasks. Enter and Space mark the selected task done or open again. Delete asks before removing it. Each row can also be completed, renamed, retagged, or deleted with the pointer. Completed tasks stay hidden until you show them.
 
 ### Notes
+
+![Notes tab, with a plain-text note open](screenshots/notes.png)
 
 The Notes tab lists notes with the most recently edited one first. A note has a title and a body, and it saves shortly after you stop typing. Closing the popup saves immediately. The status line reports saving, saved, or a failed save.
 
