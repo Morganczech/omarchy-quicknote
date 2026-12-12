@@ -61,6 +61,7 @@
   "common.close": "Zavřít",
   "banner.future": "Data pocházejí z novější verze pluginu. Plugin je v režimu jen pro čtení.",
   "banner.corrupt": "Data byla poškozená, plugin začal s prázdným úložištěm. Záloha: %1",
+  "banner.corruptKept": "Data byla poškozená. Původní soubor zůstal na místě, protože se zálohu nepodařilo uložit, a plugin začal s prázdným úložištěm.",
   "banner.read": "Data se nepodařilo načíst. Zkontroluj oprávnění k souboru.",
   "errors.empty": "Nejdřív zadej název",
   "errors.limit": "Dosažen limit",

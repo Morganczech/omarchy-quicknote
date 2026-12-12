@@ -27,7 +27,7 @@ Item {
   property bool ready: false
   property bool loaded: false
   property bool readOnly: false
-  property string loadError: ""        // "" | corrupt | future | read
+  property string loadError: ""        // "" | corrupt | corrupt-kept | future | read
   property string saveState: "idle"    // idle | saving | saved | error
   property real savedAt: 0
 
@@ -39,6 +39,9 @@ Item {
   property var pendingUi: null
   property bool stateLoaded: false
   property string backupPath: ""
+  // A corrupt store must stay untouched until its copy has landed. A failed
+  // copy leaves this set, so a later edit cannot replace the original.
+  property bool holdStore: false
   property int uiSaveAttempts: 0
 
   readonly property int activeCount: Model.countActive(data, Model.FILTER_ALL)
@@ -153,7 +156,7 @@ Item {
   // ---- persistence --------------------------------------------------------
 
   function writeData() {
-    if (!loaded || readOnly || !dataDirty) return
+    if (!loaded || readOnly || !dataDirty || holdStore) return
     saveTimer.stop()
     suppressWatch = true
     pendingData = Model.serialize(data)
@@ -175,7 +178,9 @@ Item {
     var parsed = Model.parseData(text)
 
     if (!parsed.ok) {
-      loadError = "corrupt"
+      // Block every replacement write first. flush() on close would otherwise
+      // put the empty store over the original while cp is still running.
+      holdStore = true
       backupPath = storePath + ".corrupt-" + new Date().toISOString().replace(/[:.]/g, "-")
       data = Model.emptyData()
       loaded = true
@@ -235,15 +240,26 @@ Item {
     }
   }
 
-  // The corrupt file is preserved next to the new one; recovering means
-  // copying it back, never digging through the plugin directory.
+  // The corrupt file is copied aside before the empty store may replace it.
+  // Recovering means copying that file back, never digging through the plugin directory.
   Process {
     id: backupProcess
     command: ["cp", "--", store.storePath, store.backupPath]
     running: false
     onExited: function(code) {
-      if (code === 0) store.writeData()
-      else store.saveState = "error"
+      if (code === 0) {
+        store.holdStore = false
+        store.loadError = "corrupt"
+        store.writeData()
+        return
+      }
+      // The copy never landed. Keep the original bytes and drop the empty
+      // replacement so a later flush cannot overwrite them.
+      store.data = Model.emptyData()
+      store.dataDirty = false
+      store.readOnly = true
+      store.saveState = "error"
+      store.loadError = "corrupt-kept"
     }
   }
 

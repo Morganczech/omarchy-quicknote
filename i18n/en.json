@@ -59,6 +59,7 @@
   "common.close": "Close",
   "banner.future": "The data comes from a newer version of the plugin. It is open read-only.",
   "banner.corrupt": "The data file was corrupt, so the plugin started empty. Backup: %1",
+  "banner.corruptKept": "The data file was corrupt. The original was left in place because a backup could not be saved, and the plugin started empty.",
   "banner.read": "The data could not be read. Check the file permissions.",
   "errors.empty": "Enter a name first",
   "errors.limit": "Limit reached",

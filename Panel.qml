@@ -156,7 +156,9 @@ Panel {
                 ? strings.t("banner.future")
                 : Store.loadError === "corrupt"
                   ? strings.t("banner.corrupt").arg(Store.backupPath)
-                  : strings.t("banner.read")
+                  : Store.loadError === "corrupt-kept"
+                    ? strings.t("banner.corruptKept")
+                    : strings.t("banner.read")
               textFormat: Text.PlainText
               elide: Text.ElideMiddle
               color: Commons.Color.popups.background
