@@ -14,7 +14,9 @@ BarWidget {
   property bool pendingOpen: false
 
   readonly property bool opened: panelLoader.item ? panelLoader.item.opened === true : false
-  // md-pencil
+  // md-pencil. One glyph does not grow, so start, end, and center all keep
+  // the same slot. On a vertical bar that slot is the bar thickness.
+  readonly property bool iconPinned: root.fixedEdge === "start" || root.fixedEdge === "end" || root.fixedEdge === "center"
   readonly property string label: "󰏫"
 
   Commons.Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
@@ -57,8 +59,8 @@ BarWidget {
     if ("hostWidget" in target) target.hostWidget = root
   }
 
-  implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  implicitWidth: root.iconPinned && root.vertical ? root.barSize : button.implicitWidth
+  implicitHeight: root.vertical ? button.implicitHeight : root.barSize
 
   onBarChanged: injectPanel()
   onSettingsChanged: injectPanel()
